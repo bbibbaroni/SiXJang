@@ -1,5 +1,7 @@
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { useState } from 'react'
+import { useUser, useClerk } from '@clerk/clerk-react'
+import { useCart } from '../contexts/CartContext'
 import Logo from '../assets/LOGO.svg'
 
 const navItems = [
@@ -13,12 +15,15 @@ const navItems = [
 
 export default function Header() {
   const [searchQuery, setSearchQuery] = useState('')
-  const [isLoggedIn, setIsLoggedIn] = useState(false)
+  const navigate = useNavigate()
+  const { isSignedIn } = useUser()
+  const { signOut } = useClerk()
+  const { getTotalItems } = useCart()
 
   return (
     <header className="bg-white border-b border-gray-200 sticky top-0 z-50 shadow-sm">
-      <div className="container mx-auto px-4">
-        <div className="flex items-center justify-between py-4">
+      <div className="w-full max-w-7xl mx-auto px-4">
+        <div className="flex items-center justify-between py-3">
           <Link to="/" className="flex items-center gap-3">
             <img src={Logo} alt="부산 시장장 로고" className="h-12 w-auto" />
             <div>
@@ -43,31 +48,50 @@ export default function Header() {
           </div>
 
           <div className="flex items-center gap-4">
-            {isLoggedIn ? (
+            {isSignedIn ? (
               <>
-                <button className="flex flex-col items-center gap-1 text-gray-700 hover:text-blue-600 transition-colors">
+                <button
+                  onClick={() => navigate('/mypage')}
+                  className="flex flex-col items-center gap-1 text-gray-700 hover:text-blue-600 transition-colors"
+                >
                   <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
                   </svg>
                   <span className="text-xs">마이페이지</span>
                 </button>
-                <button className="flex flex-col items-center gap-1 text-gray-700 hover:text-blue-600 transition-colors relative">
+                <button
+                  onClick={() => navigate('/cart')}
+                  className="flex flex-col items-center gap-1 text-gray-700 hover:text-blue-600 transition-colors relative"
+                >
                   <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
                   </svg>
                   <span className="text-xs">장바구니</span>
-                  <span className="absolute -top-1 -right-1 w-5 h-5 bg-red-500 text-white text-xs rounded-full flex items-center justify-center">3</span>
+                  {getTotalItems() > 0 && (
+                    <span className="absolute -top-1 -right-1 w-5 h-5 bg-blue-500 text-white text-xs rounded-full flex items-center justify-center">
+                      {getTotalItems()}
+                    </span>
+                  )}
+                </button>
+                <button
+                  onClick={() => signOut()}
+                  className="px-6 py-2 text-gray-700 hover:text-red-600 font-medium transition-colors"
+                >
+                  로그아웃
                 </button>
               </>
             ) : (
               <>
                 <button
-                  onClick={() => setIsLoggedIn(true)}
+                  onClick={() => navigate('/sign-in')}
                   className="px-6 py-2 text-gray-700 hover:text-blue-600 font-medium transition-colors"
                 >
                   로그인
                 </button>
-                <button className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-medium">
+                <button
+                  onClick={() => navigate('/sign-up')}
+                  className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-medium"
+                >
                   회원가입
                 </button>
               </>
@@ -76,7 +100,7 @@ export default function Header() {
         </div>
 
         <nav className="border-t border-gray-100">
-          <ul className="flex items-center gap-8 py-3">
+          <ul className="flex items-center gap-8 py-2">
             {navItems.map((item) => (
               <li key={item.to}>
                 <Link to={item.to} className="text-gray-700 hover:text-blue-600 font-medium transition-colors">
